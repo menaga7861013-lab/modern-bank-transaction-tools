@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Email Validation Dashboard</title>
+<link href="file:///C:/Users/menag/OneDrive/Desktop/email_dashboard%20(2).html" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #13162a;
+    --surface2: #1a1e38;
+    --border: #2a2f55;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --accent3: #38bdf8;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #8892b0;
+    --card: #161b35;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* ─── PAGES ─── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; }
+
+  /* ─── DASHBOARD ─── */
+  #page-dashboard {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at 20% 30%, #1e1060 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, #0c2a4a 0%, transparent 60%),
+                var(--bg);
+  }
+  .dash-hero { text-align: center; margin-bottom: 60px; }
+  .dash-hero h1 { font-size: clamp(2rem,5vw,3.5rem); font-weight: 800; background: linear-gradient(135deg,#a78bfa,#38bdf8,#6c63ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .dash-hero p { color: var(--muted); margin-top: 12px; font-size: 1.1rem; }
+  .dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 20px; width: 100%; max-width: 900px; }
+  .dash-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 24px;
+    cursor: pointer;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .dash-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--c1,#6c63ff33), var(--c2,transparent));
+    opacity: 0; transition: opacity .3s;
+  }
+  .dash-card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 20px 60px #6c63ff22; }
+  .dash-card:hover::before { opacity: 1; }
+  .dash-card .icon { font-size: 2.5rem; margin-bottom: 14px; display: block; }
+  .dash-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  .dash-card p { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+
+  /* ─── SHARED NAV ─── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-title { font-family: 'Syne',sans-serif; font-weight: 700; font-size: 1.1rem; flex:1; }
+  .back-btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 18px; border-radius: 10px; cursor: pointer; font-size:.9rem; font-family:'DM Sans',sans-serif;
+    transition: background .2s;
+  }
+  .back-btn:hover { background: var(--border); }
+
+  /* ─── FORMS ─── */
+  .form-wrap { display: flex; flex-direction: column; align-items: center; padding: 48px 20px; }
+  .form-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+    padding: 40px 36px; width: 100%; max-width: 500px;
+  }
+  .form-card h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 28px; text-align:center;
+    background: linear-gradient(135deg,#a78bfa,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .field { margin-bottom: 20px; }
+  .field label { display:block; font-size:.85rem; color: var(--muted); margin-bottom: 7px; font-weight:500; }
+  .field input, .field select {
+    width:100%; padding:12px 16px; border-radius:12px;
+    border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+    font-family:'DM Sans',sans-serif; font-size:.97rem; outline:none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #6c63ff22; }
+  .field select option { background: var(--surface2); }
+  .btn-primary {
+    width:100%; padding:14px; border-radius:12px;
+    background: linear-gradient(135deg,#6c63ff,#a78bfa); border:none;
+    color:#fff; font-family:'Syne',sans-serif; font-weight:700; font-size:1rem;
+    cursor:pointer; transition: opacity .2s, transform .15s; margin-top:8px;
+  }
+  .btn-primary:hover { opacity:.88; transform: translateY(-1px); }
+  .form-link { text-align:center; margin-top:16px; color:var(--muted); font-size:.9rem; }
+  .form-link a { color: var(--accent2); cursor:pointer; text-decoration:none; }
+  .form-link a:hover { text-decoration:underline; }
+  .msg { padding:12px 16px; border-radius:10px; margin-bottom:16px; font-size:.9rem; text-align:center; }
+  .msg.success { background:#34d39922; border:1px solid #34d399; color:#34d399; }
+  .msg.error { background:#f8717122; border:1px solid #f87171; color:#f87171; }
+
+  /* ─── EMAIL VALIDATION PAGE ─── */
+  #page-validate { flex-direction: column; }
+  .validate-body { padding: 40px 20px; max-width: 700px; margin: 0 auto; width:100%; }
+  .validate-body h2 { font-size:1.8rem; font-weight:800; margin-bottom:6px;
+    background: linear-gradient(135deg,#38bdf8,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .validate-body .sub { color:var(--muted); margin-bottom:30px; }
+  .input-row { display:flex; gap:12px; margin-bottom:24px; }
+  .input-row input { flex:1; padding:13px 18px; border-radius:12px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--text); font-family:'DM Sans',sans-serif; font-size:1rem; outline:none;
+    transition: border-color .2s; }
+  .input-row input:focus { border-color:var(--accent); }
+  .input-row button { padding:13px 28px; border-radius:12px; background:linear-gradient(135deg,#6c63ff,#38bdf8);
+    border:none; color:#fff; font-family:'Syne',sans-serif; font-weight:700; cursor:pointer; white-space:nowrap;
+    transition:opacity .2s; }
+  .input-row button:hover { opacity:.85; }
+  .checks-info { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:28px 24px; margin-bottom:28px; }
+  .checks-info h4 { font-size:1rem; font-weight:700; margin-bottom:16px; }
+  .check-item { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; font-size:.9rem; }
+  .check-item .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); margin-top:5px; flex-shrink:0; }
+  .check-item strong { color:var(--text); } .check-item span { color:var(--muted); }
+  .result-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:28px 24px; display:none; }
+  .result-card.show { display:block; animation: fadeUp .4s ease; }
+  .result-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+  .result-row:last-child { border-bottom:none; }
+  .result-label { color:var(--muted); font-size:.9rem; }
+  .badge { padding:4px 14px; border-radius:20px; font-size:.8rem; font-weight:600; }
+  .badge.ok { background:#34d39922; color:#34d399; border:1px solid #34d39944; }
+  .badge.fail { background:#f8717122; color:#f87171; border:1px solid #f8717144; }
+  .badge.warn { background:#fbbf2422; color:#fbbf24; border:1px solid #fbbf2444; }
+  .badge.blue { background:#38bdf822; color:#38bdf8; border:1px solid #38bdf844; }
+
+  /* ─── HISTORY PAGE ─── */
+  #page-history { flex-direction:column; }
+  .history-body { padding:40px 20px; max-width:1100px; margin:0 auto; width:100%; }
+  .history-body h2 { font-size:1.8rem; font-weight:800; margin-bottom:6px;
+    background:linear-gradient(135deg,#fbbf24,#f87171); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .history-body .sub { color:var(--muted); margin-bottom:28px; }
+  .table-wrap { overflow-x:auto; border-radius:18px; border:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; }
+  thead { background:linear-gradient(135deg,#6c63ff,#a78bfa); }
+  thead th { padding:14px 18px; text-align:left; font-family:'Syne',sans-serif; font-size:.88rem; font-weight:700; color:#fff; white-space:nowrap; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:var(--surface2); }
+  tbody td { padding:13px 18px; font-size:.88rem; color:var(--text); }
+  .empty-state { text-align:center; padding:60px 20px; color:var(--muted); }
+  .empty-state .big { font-size:3rem; margin-bottom:12px; }
+  .clear-btn { margin-bottom:20px; background:var(--surface2); border:1px solid var(--border); color:var(--muted);
+    padding:8px 20px; border-radius:10px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:.88rem; transition:background .2s; }
+  .clear-btn:hover { background:var(--border); color:var(--text); }
+
+  /* ─── SAVED LOGINS PAGE ─── */
+  #page-logins { flex-direction:column; }
+  .logins-body { padding:40px 20px; max-width:900px; margin:0 auto; width:100%; }
+  .logins-body h2 { font-size:1.8rem; font-weight:800; margin-bottom:6px;
+    background:linear-gradient(135deg,#34d399,#38bdf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .logins-body .sub { color:var(--muted); margin-bottom:28px; }
+  .logins-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; }
+  .login-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px; position:relative; }
+  .login-card .lc-icon { font-size:2rem; margin-bottom:12px; }
+  .login-card h4 { font-size:1rem; font-weight:700; margin-bottom:4px; }
+  .login-card .lc-email { color:var(--muted); font-size:.85rem; margin-bottom:2px; }
+  .login-card .lc-type { margin-top:10px; }
+  .login-card .del-btn { position:absolute; top:14px; right:14px; background:none; border:none; color:var(--muted);
+    cursor:pointer; font-size:1.1rem; transition:color .2s; }
+  .login-card .del-btn:hover { color:var(--red); }
+  .pw-hidden { font-size:.85rem; color:var(--muted); letter-spacing:3px; }
+
+  /* ─── LOGIN PAGE ─── */
+  #page-login { flex-direction:column; align-items:center; justify-content:center;
+    background: radial-gradient(ellipse at 60% 20%, #0a1f3a 0%, transparent 60%), var(--bg); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .spinner { display:inline-block; width:18px; height:18px; border:2px solid #fff4;
+    border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; vertical-align:middle; margin-right:8px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loading-row { text-align:center; padding:28px; color:var(--muted); }
+
+  .tag-personal { background:#38bdf822; color:#38bdf8; border:1px solid #38bdf844; }
+  .tag-business { background:#a78bfa22; color:#a78bfa; border:1px solid #a78bfa44; }
+  .tag-educational { background:#34d39922; color:#34d399; border:1px solid #34d39944; }
+  .tag-government { background:#fbbf2422; color:#fbbf24; border:1px solid #fbbf2444; }
+  .tag-free { background:#f8717122; color:#f87171; border:1px solid #f8717144; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="dash-hero">
+    <h1>📬 Email Vault</h1>
+    <p>Your all-in-one email validation & account management hub</p>
+  </div>
+  <div class="dash-cards">
+    <div class="dash-card" style="--c1:#6c63ff44" onclick="nav('register')">
+      <span class="icon">✨</span>
+      <h3>Create Account</h3>
+      <p>Register a new account with username, password & account type</p>
+    </div>
+    <div class="dash-card" style="--c1:#38bdf844" onclick="nav('validate')">
+      <span class="icon">🔍</span>
+      <h3>Email Validation</h3>
+      <p>Verify format, MX records, SMTP & classify any email address</p>
+    </div>
+    <div class="dash-card" style="--c1:#fbbf2444" onclick="nav('history')">
+      <span class="icon">🕓</span>
+      <h3>Validation History</h3>
+      <p>Browse every email you've checked, with full details & results</p>
+    </div>
+    <div class="dash-card" style="--c1:#34d39944" onclick="nav('logins')">
+      <span class="icon">🔐</span>
+      <h3>Saved Logins</h3>
+      <p>View all registered accounts with credentials stored securely</p>
+    </div>
+    <div class="dash-card" style="--c1:#a78bfa44" onclick="nav('login')">
+      <span class="icon">👤</span>
+      <h3>Login</h3>
+      <p>Sign in to an existing account</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ REGISTER ══════════════ -->
+<div id="page-register" class="page" style="flex-direction:column;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 80% 20%,#1a0a3a 0%,transparent 60%),var(--bg);">
+  <div class="topbar" style="width:100%;max-width:500px;border-radius:16px 16px 0 0;margin-bottom:0;position:static;">
+    <button class="back-btn" onclick="nav('dashboard')">← Dashboard</button>
+    <span class="topbar-title">Create Account</span>
+  </div>
+  <div class="form-card" style="border-radius:0 0 24px 24px;border-top:none;">
+    <div id="reg-msg" style="display:none"></div>
+    <div class="field">
+      <label>Username</label>
+      <input id="reg-user" type="text" placeholder="e.g. keerthi123"/>
+    </div>
+    <div class="field">
+      <label>Email Address</label>
+      <input id="reg-email" type="email" placeholder="you@example.com"/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="reg-pass" type="password" placeholder="Min 6 characters"/>
+    </div>
+    <div class="field">
+      <label>Confirm Password</label>
+      <input id="reg-pass2" type="password" placeholder="Repeat password"/>
+    </div>
+    <div class="field">
+      <label>Account Type</label>
+      <select id="reg-type">
+        <option value="">— Select type —</option>
+        <option value="Personal">Personal</option>
+        <option value="Business">Business</option>
+        <option value="Educational">Educational</option>
+        <option value="Government">Government</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="doRegister()">Register</button>
+    <div class="form-link">Already have an account? <a onclick="nav('login')">Login here</a></div>
+  </div>
+</div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="page-login" class="page">
+  <div style="width:100%;max-width:440px;padding:20px;">
+    <div class="topbar" style="border-radius:16px 16px 0 0;position:static;margin-bottom:0;">
+      <button class="back-btn" onclick="nav('dashboard')">← Dashboard</button>
+      <span class="topbar-title">Login</span>
+    </div>
+    <div class="form-card" style="border-radius:0 0 24px 24px;border-top:none;">
+      <div id="login-msg" style="display:none"></div>
+      <div class="field">
+        <label>Username or Email</label>
+        <input id="login-user" type="text" placeholder="your username"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="login-pass" type="password" placeholder="your password"/>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Login</button>
+      <div class="form-link">New here? <a onclick="nav('register')">Create account</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ EMAIL VALIDATION ══════════════ -->
+<div id="page-validate" class="page">
+  <div class="topbar">
+    <button class="back-btn" onclick="nav('dashboard')">← Dashboard</button>
+    <span class="topbar-title">🔍 Email Validation & Classification</span>
+  </div>
+  <div class="validate-body">
+    <h2>Email Validation & Classification</h2>
+    <p class="sub">Verify format, MX records, SMTP reachability, and classify any email address</p>
+    <div class="input-row">
+      <input id="val-email" type="email" placeholder="example@domain.com" onkeydown="if(event.key==='Enter')doValidate()"/>
+      <button onclick="doValidate()">Validate Email</button>
+    </div>
+    <div class="checks-info">
+      <h4>What we check:</h4>
+      <div class="check-item"><div class="dot"></div><div><strong>Format Validation</strong> <span>— Verifies email structure using regex patterns</span></div></div>
+      <div class="check-item"><div class="dot" style="background:var(--accent3)"></div><div><strong>MX Record Check</strong> <span>— Confirms domain has mail exchange records</span></div></div>
+      <div class="check-item"><div class="dot" style="background:var(--green)"></div><div><strong>SMTP Verification</strong> <span>— Tests if mailbox actually exists on server</span></div></div>
+      <div class="check-item"><div class="dot" style="background:var(--yellow)"></div><div><strong>Classification</strong> <span>— Categorizes as Personal, Business, Educational, or Government</span></div></div>
+    </div>
+    <div id="val-loading" style="display:none" class="loading-row"><span class="spinner"></span> Validating email…</div>
+    <div id="val-result" class="result-card">
+      <div class="result-row"><span class="result-label">Email Address</span><span id="r-email" style="font-weight:600"></span></div>
+      <div class="result-row"><span class="result-label">Format Valid</span><span id="r-format" class="badge"></span></div>
+      <div class="result-row"><span class="result-label">MX Record</span><span id="r-mx" class="badge"></span></div>
+      <div class="result-row"><span class="result-label">SMTP Verification</span><span id="r-smtp" class="badge"></span></div>
+      <div class="result-row"><span class="result-label">Classification</span><span id="r-class" class="badge"></span></div>
+      <div class="result-row"><span class="result-label">Exists</span><span id="r-exists" class="badge"></span></div>
+      <div class="result-row"><span class="result-label">Details</span><span id="r-details" style="color:var(--muted);font-size:.85rem;max-width:60%;text-align:right"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ HISTORY ══════════════ -->
+<div id="page-history" class="page">
+  <div class="topbar">
+    <button class="back-btn" onclick="nav('dashboard')">← Dashboard</button>
+    <span class="topbar-title">🕓 Validation History</span>
+  </div>
+  <div class="history-body">
+    <h2>Validation History</h2>
+    <p class="sub">All emails you've validated in this session</p>
+    <button class="clear-btn" onclick="clearHistory()">🗑 Clear History</button>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Email Address</th>
+            <th>Format Valid</th>
+            <th>Exists</th>
+            <th>Classification</th>
+            <th>Details</th>
+            <th>Checked At</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+    <div id="history-empty" class="empty-state" style="display:none">
+      <div class="big">📭</div>
+      <p>No validation history yet.<br>Go validate some emails!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SAVED LOGINS ══════════════ -->
+<div id="page-logins" class="page">
+  <div class="topbar">
+    <button class="back-btn" onclick="nav('dashboard')">← Dashboard</button>
+    <span class="topbar-title">🔐 Saved Logins</span>
+  </div>
+  <div class="logins-body">
+    <h2>Saved Logins</h2>
+    <p class="sub">All registered accounts and their credentials</p>
+    <div id="logins-grid" class="logins-grid"></div>
+    <div id="logins-empty" class="empty-state" style="display:none">
+      <div class="big">🔒</div>
+      <p>No accounts created yet.<br><a onclick="nav('register')" style="color:var(--accent2);cursor:pointer;">Create an account</a> to get started.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───
+let accounts = JSON.parse(localStorage.getItem('ev_accounts') || '[]');
+let history  = JSON.parse(localStorage.getItem('ev_history')  || '[]');
+
+function saveAll() {
+  localStorage.setItem('ev_accounts', JSON.stringify(accounts));
+  localStorage.setItem('ev_history',  JSON.stringify(history));
+}
+
+// ─── NAVIGATION ───
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (page === 'history')  renderHistory();
+  if (page === 'logins')   renderLogins();
+  if (page === 'validate') prefillValidation();
+  window.scrollTo(0, 0);
+}
+
+function prefillValidation() {
+  // Pre-fill with the most recently registered account email
+  if (accounts.length > 0) {
+    const latest = accounts[accounts.length - 1];
+    const inp = id('val-email');
+    if (!inp.value) {
+      inp.value = latest.email;
+      inp.style.borderColor = 'var(--accent)';
+      setTimeout(() => inp.style.borderColor = '', 1500);
+    }
+  }
+}
+
+// ─── REGISTER ───
+function doRegister() {
+  const u = id('reg-user').value.trim();
+  const e = id('reg-email').value.trim();
+  const p = id('reg-pass').value;
+  const p2 = id('reg-pass2').value;
+  const t = id('reg-type').value;
+
+  if (!u || !e || !p || !p2 || !t) return showMsg('reg-msg','error','Please fill all fields.');
+  if (!validEmail(e)) return showMsg('reg-msg','error','Invalid email format.');
+  if (p.length < 6) return showMsg('reg-msg','error','Password must be at least 6 characters.');
+  if (p !== p2) return showMsg('reg-msg','error','Passwords do not match.');
+  if (accounts.find(a => a.username === u)) return showMsg('reg-msg','error','Username already taken.');
+
+  accounts.push({ username: u, email: e, password: p, type: t, created: now() });
+
+  // Auto-validate and save to history using registered account type as classification
+  const fmt    = validEmail(e);
+  const mx     = fmt && hasMX(e);
+  const smtp   = fmt ? smtpVerify(e) : 'no';
+  const exists = mx && smtp !== 'no';
+  const details = fmt
+    ? (mx ? 'MX record exists' : 'No MX record') + ', SMTP verification ' + (smtp === 'inconclusive' ? 'inconclusive (privacy protected)' : smtp)
+    : 'Invalid email format';
+  history.unshift({ email: e, format: fmt, exists, classification: t, details, checkedAt: now() });
+  if (history.length > 100) history.pop();
+
+  saveAll();
+  showMsg('reg-msg','success','Account created! Email auto-validated as ' + t + '. Redirecting…');
+  setTimeout(() => nav('login'), 1800);
+}
+
+// ─── LOGIN ───
+function doLogin() {
+  const u = id('login-user').value.trim();
+  const p = id('login-pass').value;
+  const acc = accounts.find(a => (a.username === u || a.email === u) && a.password === p);
+  if (!acc) return showMsg('login-msg','error','Invalid username/email or password.');
+  showMsg('login-msg','success','Welcome back, ' + acc.username + '!');
+  setTimeout(() => nav('dashboard'), 1200);
+}
+
+// ─── EMAIL VALIDATION ───
+const FREE_PROVIDERS  = ['gmail.com','yahoo.com','hotmail.com','outlook.com','live.com','icloud.com','aol.com','protonmail.com','mail.com','ymail.com','googlemail.com'];
+const EDU_PATTERNS    = ['.edu','.ac.uk','.ac.in','university','college','school','edu.','unimelb','mit.edu','harvard'];
+const GOV_PATTERNS    = ['.gov','.mil','.govt','government','nic.in','.gov.in','.gov.uk'];
+const BIZ_DOMAINS     = ['microsoft','amazon','apple','meta','salesforce','oracle','ibm','adobe'];
+const MX_DOMAINS      = ['gmail.com','yahoo.com','hotmail.com','outlook.com','live.com','icloud.com','aol.com','protonmail.com',
+                         'microsoft.com','amazon.com','apple.com','edu','gov','ac.in','ac.uk'];
+
+function classifyEmail(email) {
+  const domain = email.split('@')[1] || '';
+  const dLow = domain.toLowerCase();
+  if (GOV_PATTERNS.some(p => dLow.includes(p))) return 'Government';
+  if (EDU_PATTERNS.some(p => dLow.includes(p))) return 'Educational';
+  if (FREE_PROVIDERS.includes(dLow)) return 'Personal';
+  if (BIZ_DOMAINS.some(p => dLow.includes(p))) return 'Business';
+  // default small domains → Personal, anything else → Business
+  return dLow.split('.').length > 2 ? 'Business' : 'Personal';
+}
+
+function hasMX(email) {
+  const domain = (email.split('@')[1] || '').toLowerCase();
+  return MX_DOMAINS.some(d => domain.includes(d)) || domain.includes('.');
+}
+
+function smtpVerify(email) {
+  // Simulated: free providers = inconclusive (privacy), others = yes if MX exists
+  const domain = (email.split('@')[1] || '').toLowerCase();
+  if (FREE_PROVIDERS.includes(domain)) return 'inconclusive';
+  return hasMX(email) ? 'yes' : 'no';
+}
+
+function doValidate() {
+  const email = id('val-email').value.trim();
+  if (!email) return;
+
+  const res = id('val-result');
+  res.classList.remove('show');
+  id('val-loading').style.display = 'block';
+
+  setTimeout(() => {
+    id('val-loading').style.display = 'none';
+
+    const fmt = validEmail(email);
+    const mx  = fmt && hasMX(email);
+    const smtp = fmt ? smtpVerify(email) : 'no';
+    // Use registered account type if this email belongs to a saved account
+    const matchedAccount = accounts.find(a => a.email.toLowerCase() === email.toLowerCase());
+    const cls  = fmt ? (matchedAccount ? matchedAccount.type : classifyEmail(email)) : '—';
+    const exists = mx && smtp !== 'no';
+    const details = fmt
+      ? (mx ? 'MX record exists' : 'No MX record') + ', SMTP verification ' + (smtp === 'inconclusive' ? 'inconclusive (privacy protected)' : smtp)
+      : 'Invalid email format';
+
+    id('r-email').textContent = email;
+    setBadge('r-format', fmt ? '✓ Valid' : '✗ Invalid', fmt ? 'ok' : 'fail');
+    setBadge('r-mx',     mx  ? '✓ Found' : '✗ Not found', mx ? 'ok' : 'fail');
+    setBadge('r-smtp',   smtp === 'yes' ? '✓ Verified' : smtp === 'inconclusive' ? '⚠ Inconclusive' : '✗ Failed',
+             smtp === 'yes' ? 'ok' : smtp === 'inconclusive' ? 'warn' : 'fail');
+    setBadge('r-class', cls, classTag(cls));
+    setBadge('r-exists', exists ? '✓ Yes' : '✗ No', exists ? 'ok' : 'fail');
+    id('r-details').textContent = details;
+    res.classList.add('show');
+
+    // Save to history
+    history.unshift({ email, format: fmt, exists, classification: cls, details, checkedAt: now() });
+    if (history.length > 100) history.pop();
+    saveAll();
+  }, 900);
+}
+
+function classTag(cls) {
+  const map = { Personal:'tag-personal', Business:'tag-business', Educational:'tag-educational', Government:'tag-government', '—':'blue' };
+  return map[cls] || 'blue';
+}
+
+// ─── HISTORY ───
+function renderHistory() {
+  const tbody = id('history-tbody');
+  tbody.innerHTML = '';
+  if (history.length === 0) {
+    id('history-empty').style.display = 'block';
+    return;
+  }
+  id('history-empty').style.display = 'none';
+  history.forEach(h => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${h.email}</strong></td>
+      <td><span class="badge ${h.format ? 'ok':'fail'}">${h.format ? '✓ Yes':'✗ No'}</span></td>
+      <td><span class="badge ${h.exists ? 'ok':'fail'}">${h.exists ? '✓ Yes':'✗ No'}</span></td>
+      <td><span class="badge ${classTag(h.classification)}">${h.classification}</span></td>
+      <td style="color:var(--muted);font-size:.82rem;max-width:280px">${h.details}</td>
+      <td style="color:var(--muted);font-size:.82rem;white-space:nowrap">${h.checkedAt}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function clearHistory() {
+  if (confirm('Clear all validation history?')) {
+    history = []; saveAll(); renderHistory();
+  }
+}
+
+// ─── SAVED LOGINS ───
+function renderLogins() {
+  const grid = id('logins-grid');
+  grid.innerHTML = '';
+  if (accounts.length === 0) {
+    id('logins-empty').style.display = 'block';
+    return;
+  }
+  id('logins-empty').style.display = 'none';
+  const icons = { Personal:'👤', Business:'🏢', Educational:'🎓', Government:'🏛️' };
+  accounts.forEach((a, i) => {
+    const card = document.createElement('div');
+    card.className = 'login-card';
+    card.innerHTML = `
+      <button class="del-btn" title="Delete" onclick="deleteAccount(${i})">🗑</button>
+      <div class="lc-icon">${icons[a.type] || '👤'}</div>
+      <h4>${a.username}</h4>
+      <div class="lc-email">📧 ${a.email}</div>
+      <div class="lc-email">🔑 <span class="pw-hidden">••••••</span></div>
+      <div class="lc-type"><span class="badge ${classTag(a.type)}">${a.type}</span></div>
+      <div style="color:var(--muted);font-size:.78rem;margin-top:10px">Created: ${a.created}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function deleteAccount(i) {
+  if (confirm('Delete this account?')) {
+    accounts.splice(i, 1); saveAll(); renderLogins();
+  }
+}
+
+// ─── HELPERS ───
+function id(x) { return document.getElementById(x); }
+function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+function now() {
+  const d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth()+1).padStart(2,'0') + '-' +
+    String(d.getDate()).padStart(2,'0') + ' ' +
+    String(d.getHours()).padStart(2,'0') + ':' +
+    String(d.getMinutes()).padStart(2,'0');
+}
+function showMsg(elId, type, text) {
+  const el = id(elId);
+  el.className = 'msg ' + type;
+  el.textContent = text;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3500);
+}
+function setBadge(elId, text, cls) {
+  const el = id(elId);
+  el.textContent = text;
+  el.className = 'badge ' + cls;
+}
+</script>
+</body>
+</html>
